@@ -754,7 +754,6 @@ $("settings").onclick = () => {
     "Settings",
     `<h3>${languages[language].name} keyboard</h3>
   <p>Choose a language at the top of the page. Each language has its own lessons and progress. ${mobile ? "Switch your device keyboard with the globe key or space bar." : "The diagram follows the standard PC layout. Use simulation if your device differs."}</p>
-  <label>Typing sounds<input type="checkbox" id="sound"></label>
   <label>Theme
     <select id="theme">
       <option value="auto">Automatic (device)</option>
@@ -770,6 +769,7 @@ $("settings").onclick = () => {
   <label>Show keyboard guide<input type="checkbox" id="showKeyboard"></label>`
   }
   <label class="desktopHint">Show finger hints<input type="checkbox" id="hints"></label>
+  <label>Typing sounds<input type="checkbox" id="sound"></label>
   `,
   );
   $("theme").value = state.theme;
