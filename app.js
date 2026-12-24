@@ -24,7 +24,7 @@ document
   .forEach((i) => (i.innerHTML = icon(i.dataset.i)));
 
 // Keep IDs stable for saved results. The first ten lessons build cumulatively.
-const lessons = [
+const russianLessons = [
   [
     "Home row",
     "А О В Л Д",
@@ -120,32 +120,63 @@ const lessons = [
 const mobile =
   matchMedia("(pointer: coarse)").matches ||
   /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-const course = lessons
-  .map(([name, focus, sample], id) => ({ id, name, focus, sample }))
-  .filter(({ name }) => !mobile || !["Numbers", "Symbols"].includes(name));
-
-const storageKey = "cyrillic.ru.v1";
-let state = {
-  lesson: 0,
-  results: [],
-  misses: {},
-  simulate: true,
-  hints: true,
-  showKeyboard: true,
-  theme: "auto",
-};
+let language = "ru",
+  lessons,
+  course,
+  state;
 let persistent = true;
-try {
-  Object.assign(state, JSON.parse(localStorage.getItem(storageKey)));
-} catch {
-  persistent = false;
+const profiles = new Map();
+const languagePicker = $("language");
+for (const [id, data] of Object.entries(languages).sort((a, b) =>
+  a[1].name.localeCompare(b[1].name),
+)) {
+  languagePicker.add(new Option(data.name, id));
 }
+function read(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    persistent = false;
+    return null;
+  }
+}
+const profileKey = (id) => "cyrillic." + id + ".v1";
 function save() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(state));
+    localStorage.setItem(profileKey(language), JSON.stringify(state));
+    localStorage.setItem("cyrillic.language", JSON.stringify(language));
   } catch {
     persistent = false;
   }
+}
+function chooseLanguage(id) {
+  if (state) save();
+  const previous = state;
+  language = id;
+  languagePicker.value = id;
+  lessons = id === "ru" ? russianLessons : buildLessons(languages[id]);
+  course = lessons
+    .map(([name, focus, sample], index) => ({ id: index, name, focus, sample }))
+    .filter(({ name }) => !mobile || !["Numbers", "Symbols"].includes(name));
+  state = profiles.get(id) || {
+    lesson: 0,
+    results: [],
+    misses: {},
+    simulate: true,
+    hints: true,
+    showKeyboard: true,
+    theme: "auto",
+    ...read(profileKey(id)),
+  };
+  // Carry display preferences across languages, keeping all practice data separate.
+  if (previous) {
+    for (const key of ["simulate", "hints", "showKeyboard", "theme"])
+      state[key] = previous[key];
+  }
+  profiles.set(id, state);
+  $("words").lang = input.lang = id;
+  configureLayout();
+  start();
 }
 const dialog = document.querySelector("dialog");
 const codes = [
@@ -160,30 +191,30 @@ const physical = new Map();
 const hints = new Map();
 const targets = new Map();
 function configureLayout() {
-  // Standard Russian ЙЦУКЕН on a US physical keyboard.
-  const rows = [
-    ["ё1234567890-=", 'Ё!"№;%:?*()_+', -1],
-    ["йцукенгшщзхъ\\", "ЙЦУКЕНГШЩЗХЪ/", 0],
-    ["фывапролджэ", "ФЫВАПРОЛДЖЭ", 0],
-    ["ячсмитьбю.", "ЯЧСМИТЬБЮ,", 0],
-  ];
+  physical.clear();
+  hints.clear();
+  targets.clear();
+  const rows = languages[language].rows;
   function register(code, base, upper, n) {
     const hand = n < 5 ? "Left" : "Right";
     const finger = fingers[Math.max(0, Math.min(n, 9 - n))];
     physical.set(code, { base, upper, finger });
     targets.set(base, { code });
-    targets.set(upper, { code, shift: n < 5 ? "ShiftRight" : "ShiftLeft" });
     const hint = hand + " " + finger + " finger";
     hints.set(base, hint);
+    if (upper === base) return;
+    targets.set(upper, { code, shift: n < 5 ? "ShiftRight" : "ShiftLeft" });
     hints.set(
       upper,
       (n < 5 ? "Right" : "Left") + " Shift + " + hint.toLowerCase(),
     );
   }
-  rows.forEach(([base, upper, offset], r) => {
+  rows.forEach(([base, upper], r) => {
     codes[r]
       .split(" ")
-      .forEach((code, i) => register(code, base[i], upper[i], i + offset));
+      .forEach((code, i) =>
+        register(code, base[i], upper[i], r === 0 ? i - 1 : i),
+      );
   });
   hints.set(" ", "Either thumb");
   targets.set(" ", { code: "Space" });
@@ -197,10 +228,13 @@ function buildKeyboard() {
   guide.hidden = mobile || !state.showKeyboard;
   keycaps.clear();
   $("board").replaceChildren();
+  const { name, rows: layoutRows } = languages[language];
   $("layoutName").textContent =
-    !mobile && state.simulate
-      ? "Russian · QWERTY simulation"
-      : "Russian · ЙЦУКЕН";
+    name +
+    " · " +
+    (!mobile && state.simulate
+      ? "QWERTY simulation"
+      : layoutRows[1][0].slice(0, 6).toUpperCase());
   const qwerty = [
     "`1234567890-=",
     "qwertyuiop[]\\",
@@ -281,6 +315,20 @@ function highlightKey(ch) {
   }
 }
 function updateTip() {
+  if (language !== "ru") {
+    const { name, rows } = languages[language];
+    const home = rows[2][1];
+    $("tip").textContent = mobile
+      ? "Switch to " + name + " on your keyboard."
+      : state.lesson === 0
+        ? "Rest your index fingers on " +
+          home[3] +
+          " and " +
+          home[6] +
+          " (F and J)."
+        : "Return to " + home[3] + " and " + home[6] + " after each reach.";
+    return;
+  }
   const tips = {
     "Home row": "Rest your index fingers on А and О (F and J).",
     "Index reach": "Reach inward for П and Р, then return to А and О.",
@@ -303,7 +351,6 @@ function updateTip() {
         ? "Use the English keys to type Russian."
         : "Switch to Russian input on your computer."));
 }
-configureLayout();
 let text, chars, pos, errors, elapsed, last, finished, sessionMisses;
 const pad = (n) => String(n).padStart(2, "0");
 function weakKeys() {
@@ -368,6 +415,19 @@ function refresh(wrong = false) {
   $("mobileCue").textContent = wrong
     ? "Try " + target + " again"
     : pos + " / " + text.length + " characters";
+  if (
+    wrong &&
+    chars[pos].hasAttribute("data-latin") &&
+    (mobile || !state.simulate)
+  ) {
+    $("mobileCue").textContent =
+      "Switch to " + languages[language].name + " · " + target;
+    $("cue").textContent =
+      "Switch to " +
+      languages[language].name +
+      " input or enable simulation in Settings.";
+    return;
+  }
   const hint = state.hints
     ? hints.get(ch) || "Use your device keyboard"
     : "Keep a steady rhythm";
@@ -434,6 +494,8 @@ function type(ch) {
   if (dialog.open || finished) return;
   tick();
   last = performance.now();
+  if (language === "os") ch = ch.replace("æ", "ӕ").replace("Æ", "Ӕ");
+  if (ch === "’" || ch === "ʼ") ch = "'";
   const expected = text[pos],
     ok = expected === ch;
   if (ok) {
@@ -446,17 +508,16 @@ function type(ch) {
     state.misses[expected] = (state.misses[expected] || 0) + 1;
   }
   stats();
+  chars[pos]?.toggleAttribute(
+    "data-latin",
+    !ok && /[a-z]/i.test(ch) && /\p{Script=Cyrillic}/u.test(expected),
+  );
   refresh(!ok);
-  if (!ok && /[a-z]/i.test(ch) && /[а-яё]/i.test(expected)) {
-    $("mobileCue").textContent = "Switch to Russian · " + expected;
-    if (!state.simulate)
-      $("cue").textContent =
-        "Switch to Russian input or enable QWERTY simulation in Settings.";
-  }
   if (pos === text.length) complete();
 }
 document.addEventListener("keydown", (e) => {
   if (
+    e.target === languagePicker ||
     $("trainer").hidden ||
     dialog.open ||
     e.ctrlKey ||
@@ -554,7 +615,7 @@ dialog.addEventListener("click", (e) => {
     dialog.close();
 });
 dialog.onclose = () => {
-  if (finished) restart();
+  if (finished && !dialog.open) restart();
 };
 function complete() {
   pause();
@@ -642,8 +703,8 @@ $("progress").onclick = () => {
 $("settings").onclick = () => {
   show(
     "Settings",
-    `<h3>Russian · ЙЦУКЕН</h3>
-  <p>${mobile ? "Add Russian in your device’s keyboard settings, then use the globe or space bar to switch languages. Hold е for ё and ь for ъ if those keys are hidden." : "Use the standard Russian keyboard on your computer or practise on an English keyboard with simulation."}</p>
+    `<h3>${languages[language].name} keyboard</h3>
+  <p>Choose a language at the top of the page. Each language has its own lessons and progress. ${mobile ? "Switch your device keyboard with the globe key or space bar." : "The diagram follows the standard PC layout. Use simulation if your device differs."}</p>
   <label>Theme
     <select id="theme">
       <option value="auto">Automatic (device)</option>
@@ -654,8 +715,8 @@ $("settings").onclick = () => {
   ${
     mobile
       ? ""
-      : `<label>Simulate Russian on QWERTY<input type="checkbox" id="simulate"></label>
-  <p>Press F for А and J for О. Small labels show the English keys. Turn this off when using native Russian input.</p>
+      : `<label>Simulate ${languages[language].name} on QWERTY<input type="checkbox" id="simulate"></label>
+  <p>Press F for ${physical.get("KeyF").upper} and J for ${physical.get("KeyJ").upper}. Small labels show the English keys. Turn this off when using native input.</p>
   <label>Show keyboard guide<input type="checkbox" id="showKeyboard"></label>`
   }
   <label class="desktopHint">Show finger hints<input type="checkbox" id="hints"></label>
@@ -712,5 +773,11 @@ function returnToPractice() {
   renderPage();
 }
 window.addEventListener("hashchange", renderPage);
-start();
+const savedLanguage = read("cyrillic.language");
+chooseLanguage(Object.hasOwn(languages, savedLanguage) ? savedLanguage : "ru");
+languagePicker.onchange = () => {
+  chooseLanguage(languagePicker.value);
+  languagePicker.blur();
+  returnToPractice();
+};
 renderPage();

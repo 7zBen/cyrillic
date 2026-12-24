@@ -3,17 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Type Cyrillic — Russian touch typing practice</title>
+    <title>Type Cyrillic — Cyrillic touch typing practice</title>
     <meta
       name="description"
-      content="Practise touch typing on the standard Russian ЙЦУКЕН keyboard with guided lessons, finger hints and personalized practice. Track your speed and accuracy on your device."
+      content="Practise touch typing on standard Cyrillic keyboards with guided lessons, finger hints and personalized practice. Track your speed and accuracy on your device."
     />
     <link rel="icon" href="mark.svg" />
     <meta name="color-scheme" content="light dark" />
     <script>
       // Apply a saved override before the first paint.
       try {
-        const theme = JSON.parse(localStorage.getItem("cyrillic.ru.v1"))?.theme;
+        const id =
+          JSON.parse(localStorage.getItem("cyrillic.language")) || "ru";
+        const theme = JSON.parse(
+          localStorage.getItem("cyrillic." + id + ".v1"),
+        )?.theme;
         if (theme === "light" || theme === "dark") {
           document.documentElement.style.colorScheme = theme;
         }
@@ -21,8 +25,9 @@
         // The browser preference still works when storage is unavailable.
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=6" />
-    <script defer src="app.js?v=7"></script>
+    <link rel="stylesheet" href="style.css?v=7" />
+    <script defer src="languages.js"></script>
+    <script defer src="app.js?v=8"></script>
   </head>
   <body>
     <header>
@@ -42,6 +47,11 @@
           >
         </nav>
         <div class="tools">
+          <select
+            id="language"
+            aria-label="Practice language"
+            title="Practice language"
+          ></select>
           <button id="settings" aria-label="Settings" title="Settings">
             <i data-i="gear"></i>
           </button>
@@ -122,17 +132,17 @@
       </figure>
       <div class="foot">
         <a id="help" href="#how-it-works">
-          <i data-i="bulb"></i>New to Russian typing? <strong>Start here</strong
-          ><i data-i="arrow"></i>
+          <i data-i="bulb"></i>New to Cyrillic typing?
+          <strong>Start here</strong><i data-i="arrow"></i>
         </a>
       </div>
     </main>
     <main id="instructions" hidden>
       <h1 tabindex="-1" id="guideTitle">How it works</h1>
       <p class="intro">
-        Already know the Cyrillic alphabet? Build muscle memory for the standard
-        Russian keyboard (ЙЦУКЕН). Start with a few keys, then practise common
-        letter pairs, word endings and full sentences.
+        Choose your language at the top of the page. Each course uses a standard
+        Cyrillic keyboard and saves its own progress. Start on the home row,
+        then practise longer reaches, words and sentences.
       </p>
       <section class="guideSection">
         <h2>Set up your keyboard</h2>
@@ -143,38 +153,32 @@
           <section class="phoneTips">
             <h3>On a phone or tablet</h3>
             <p>
-              Add Russian in your device’s keyboard settings. Tap the exercise
-              and switch languages with the globe key or space bar. Choose the
-              layout starting with ЙЦУКЕН.
-            </p>
-            <p>
-              Alternate thumbs as you cross the keyboard. If you can’t see ё or
-              ъ, try holding е or ь. Turn off predictions if your keyboard
-              changes the words you type.
+              Add your language in your device’s keyboard settings. Tap the
+              exercise and switch languages with the globe key or space bar.
+              Alternate thumbs as you cross the keyboard. Try holding a related
+              letter to find extra characters. Turn off predictions if your
+              keyboard changes the words you type.
             </p>
           </section>
           <section class="computerTips">
             <h3>On a physical keyboard</h3>
             <p>
               QWERTY simulation starts on. Press the small English label to type
-              the large Russian letter. For example, F types А, even though the
-              English A key types Ф. This works only in the trainer.
+              the large Cyrillic letter. Choosing a language here changes the
+              trainer only. If you use native input, turn simulation off and
+              switch your computer’s keyboard to match.
             </p>
             <p>
-              Already using Russian input? Turn simulation off in Settings. On
-              Windows, use Windows + Space to switch keyboards. On a Mac, choose
-              Russian – PC to match the diagram.
+              The diagram follows standard PC layouts from XKB, including
+              Bulgarian BDS and Serbian Cyrillic. Some operating systems use
+              different positions for punctuation or extra letters. Use
+              simulation to follow the diagram on an English keyboard.
             </p>
             <p>
-              Find the bumps on F and J. Rest your index fingers there on А and
-              О. Your left fingers cover Ф Ы В А and your right fingers cover О
-              Л Д Ж. Reach inward for П and Р, then come back home.
-            </p>
-            <p>
-              Follow the blue keys without looking at your hands. Use either
-              thumb for spaces and the opposite pinky for Shift. Find Ё above
-              Tab, the full stop beside right Shift and the comma on Shift plus
-              the full stop.
+              Find the bumps on F and J. Rest your index fingers there and
+              return after each reach. Follow the blue keys without looking at
+              your hands. Use either thumb for spaces and the opposite pinky for
+              Shift.
             </p>
           </section>
         </div>
