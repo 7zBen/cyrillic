@@ -2,8 +2,8 @@
   <title>Cyrillic Typing</title>
   <defs>
     <linearGradient id="page" x2="0.3" y2="1">
-      <stop stop-color="#658aff"/>
-      <stop offset="1" stop-color="#3557ed"/>
+      <stop stop-color="#a681ff"/>
+      <stop offset="1" stop-color="#7441dc"/>
     </linearGradient>
     <g id="keys" fill="white">
       <rect width="5" height="5" rx="1.3"/>
@@ -11,9 +11,9 @@
       <rect y="7" width="12" height="4" rx="1.3"/>
     </g>
   </defs>
-  <path fill="#3955d9" d="M0 11q0-3 3-2l21 7 21-7q3-1 3 2v23q0 2-3 3l-21 6-21-6q-3-1-3-3Z"/>
+  <path fill="#5733ae" d="M0 11q0-3 3-2l21 7 21-7q3-1 3 2v23q0 2-3 3l-21 6-21-6q-3-1-3-3Z"/>
   <path fill="url(#page)" d="M2 5q0-4 4-3l13 4q4 1 4 5v27L5 32q-3-1-3-4Z"/>
-  <path fill="#0eae99" d="M46 5q0-4-4-3L29 6q-4 1-4 5v27l18-6q3-1 3-4Z"/>
+  <path fill="#ee6851" d="M46 5q0-4-4-3L29 6q-4 1-4 5v27l18-6q3-1 3-4Z"/>
   <use href="#keys" transform="translate(7 11) skewY(17)"/>
   <use href="#keys" transform="translate(29 14.67) skewY(-17)"/>
 </svg>

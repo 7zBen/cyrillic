@@ -68,6 +68,30 @@ def desktop(page):
     assert "1 run " in page.inner_text("#content")
 
 
+def review_schedule(page):
+    page.goto(URL)
+    page.evaluate("""() => {
+        for (let i=0; i<6; i++) type("x");
+        for (const ch of text) type(ch);
+    }""")
+    assert page.locator("#again.primary").is_visible()
+    page.click("#next")
+    for delay in range(1, 5):
+        # Check that a missed А returns in a familiar word without adding
+        # unintroduced letters. The intervening runs are accurate.
+        sample = page.evaluate("lessons[state.lesson][2]")
+        exercise = page.text_content("#words")
+        if delay in (1, 3):
+            assert len(exercise) > len(sample)
+            assert "а" in next(w for w in exercise.split() if w not in sample.split())
+            assert set(exercise) <= set("".join(page.evaluate(
+                "lessons.slice(0,state.lesson+1).map(l=>l[2])")))
+        else:
+            assert exercise == sample
+        page.evaluate("() => {for (const ch of text) type(ch);}")
+        page.click("#next")
+
+
 def mobile(page):
     page.goto(URL)
     assert page.locator("#keyboardGuide").is_hidden()
@@ -120,6 +144,7 @@ def mobile(page):
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which("chromium"))
     desktop(browser.new_page())
+    review_schedule(browser.new_page())
     for width in (320, 390, 844):
         mobile(browser.new_page(is_mobile=True, has_touch=True,
                                 viewport={"width": width, "height": 800}))

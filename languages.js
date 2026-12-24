@@ -1,5 +1,5 @@
 // Standard PC layouts from xkeyboard-config. Each pair is the plain and Shift row.
-// The order matches the physical codes in app.js. Russian retains its original lessons.
+// The order matches the physical codes in app.js. Russian uses hand-written lessons.
 const languages = {
   ru: {
     name: "Russian",
@@ -12,6 +12,9 @@ const languages = {
     ],
   },
   uk: {
+    groups: "аовл ние ітср кудм пзья бгйч їєхж шюцщ фґ",
+    starters:
+      "вал вода вона воно вони вино нова небо літо сон слон ліс рік він стіл місто село тіло світ трава дерево коло рука один мова мала лінія казка люди раз два зв'язок ґрунт що ще щастя дощ фото фільм фарба",
     name: "Ukrainian",
     layout: "ua",
     rows: [
@@ -28,6 +31,9 @@ const languages = {
       "Вранці ми вийшли з дому і пішли до річки. Над водою здіймався туман, а в саду вже співали птахи. На ґанку сидів кіт.",
   },
   be: {
+    groups: "аолв нры іске дятп узмг цьбў хэйч жш юф ё",
+    starters:
+      "вол вал авал лава рана яна слова новы раны сон лес кот сіла сіні кола вясна адзін два дом мая мова горад людзі зала такі хлеб дзякуй мой дзень жыццё фота фільм форма тэлефон",
     name: "Belarusian",
     layout: "by",
     rows: [
@@ -44,6 +50,9 @@ const languages = {
       "Раніцай мы пайшлі ў лес. Пад нагамі ціха шапацела лісце, а над дрэвамі свяціла сонца. Каля ракі мы ўбачылі лодку.",
   },
   sr: {
+    groups: "фјао еит ндср вмкл пубг зшчћ хцжђ љњџ",
+    starters:
+      "ја ово и је тај то ти тата фото она један дан сан сат сад отац море око има није вода мама ради име мој снег лето зима град људи кућа цвет дрво брат",
     name: "Serbian",
     layout: "rs",
     rows: [
@@ -60,6 +69,9 @@ const languages = {
       "Јутрос смо кренули у шетњу поред реке. Сунце је већ било високо, а на мосту су стајала два дечака. Птице су певале у грању.",
   },
   mk: {
+    groups: "фјао еит ндсв рмкл пубг зшчќ хцжѓ љњџѕ",
+    starters:
+      "ја јајце и е тој таа тие тато фото тоа ден сон вода еден сега оди дома име око ние има снег лето зима град луѓе мир цвет дрво брат храна хотел храбар",
     name: "Macedonian",
     layout: "mk",
     rows: [
@@ -76,6 +88,9 @@ const languages = {
       "Утрово тргнавме кон реката. Сонцето веќе грееше, а птиците пееја на дрвјата. На патот сретнавме едно момче со куче.",
   },
   bg: {
+    groups: "отан иер свдл кпмз ябъу гчжц щх шй фюь",
+    starters:
+      "от на то тон он она око не те три ти ние море и име рота врата вода нос ден дар гора рано лято сняг зима дете мама дом град хора път вятър синьо",
     name: "Bulgarian",
     layout: "bg",
     rows: [
@@ -92,6 +107,9 @@ const languages = {
       "Сутринта тръгнахме към реката. Слънцето вече грееше, а по пътя срещнахме стар приятел. Седнахме под сянката на едно дърво.",
   },
   kk: {
+    groups: "аолы ені тдрс қмбк зжй ипғң ушгұ өүәя хвфц эчщһ ъюь",
+    starters:
+      "ал ала ауыл бала ана нан ел не ата ат тіл дала ара от дос сен мен бір төрт кітап күн жер теңіз жол жақсы үлкен үй мектеп білім уақыт жаңа адам ұшақ киім қияр халық хабар вагон футбол цифр концерт экран чек ащы тұщы щетка объект съезд компьютер альбом ою аю",
     name: "Kazakh",
     layout: "kz",
     rows: [
@@ -108,6 +126,9 @@ const languages = {
       "Бүгін күн жылы. Біз таңертең өзенге бардық. Аспан ашық, құстар ән салып жүр. Жағада кішкентай қайық тұр.",
   },
   ky: {
+    groups: "аолк ныр теду имс үгбө шзжй чпэя ңвюц фьх ёъ щ",
+    starters:
+      "ал ак көл ата алты нар нан кар ат от кол бала тил эл жер жол түн эне тоо мен сен күн бир адам суу жакшы чоң жаңы мектеп дос жашыл асман вагон убакыт аю буюм цифра цирк футбол фабрика альбом компьютер шаар шахмат коён боёк съезд объект щётка борщ",
     name: "Kyrgyz",
     layout: "kg",
     rows: [
@@ -124,6 +145,9 @@ const languages = {
       "Бүгүн күн жылуу. Биз эртең менен көлгө бардык. Асман ачык, тоолор алыстан көрүнүп турат. Көлдүн жээгинде балдар ойноп жүрүшөт.",
   },
   mn: {
+    groups: "өроа нэи тлсд уүхг бжмй зявч кпцш еыфё щъ ью",
+    starters:
+      "өр ор ар араа нар нэр энэ тэр ир ирнэ орон өдөр од он сар тал мал сүү ус гэр газар хэл гар хүүхэд уул цаг хоол шинэ сайн хүн том ажил кино парк пянз ертөнц хэрэг гэрэл фото ферм щётка явъя авъя юу юунд аюул",
     name: "Mongolian",
     layout: "mn",
     rows: [
@@ -140,6 +164,9 @@ const languages = {
       "Өнөөдөр цаг агаар сайхан байна. Бид өглөө голын эрэг дээр очлоо. Тэнгэр цэлмэг, нар дулаахан байлаа. Хүүхдүүд гадаа тоглож байна.",
   },
   tg: {
+    groups: "аовр нид тсме луҳк збшг ҷӯқх пйғӣ ячфэ жю ё ъ",
+    starters:
+      "об ор орд дар он ин ман мо модар падар нон ном роҳ сол як ду се рӯз кор дил дӯст одам шаҳр забон кӯҳ хона китоб гул себ кӯдак хуб нав чой як эҷод экран ҷавон журнал июн юнонӣ маъно баъд таълим аъло ёр ёд",
     name: "Tajik",
     layout: "tj",
     rows: [
@@ -156,6 +183,9 @@ const languages = {
       "Имрӯз ҳаво гарм аст. Мо саҳар ба боғ рафтем. Дар боғ гулҳои сурху сафед шукуфтаанд. Бачаҳо дар назди дарахт бозӣ мекунанд.",
   },
   uz: {
+    groups: "аолр инш тдеб кумс ғзқй ҳўгч вжяп хюфэ цё ъ ь",
+    starters:
+      "ол ор ана она нон иш бор бир тил кун тун сув ота бола мен сен ёз вақт йўл қиш кел одам яхши янги гул осмон мактаб китоб уй боғ дўст қуёш юрак юлдуз фақат фан цирк концерт маъно таълим санъат альбом компьютер фильм",
     name: "Uzbek",
     layout: "uz",
     rows: [
@@ -171,86 +201,91 @@ const languages = {
     story:
       "Бугун ҳаво жуда яхши. Биз эрталаб боғга бордик. Дарахтларда қушлар сайрайди, болалар эса майдонда тўп ўйнайди.",
   },
-  ba: {
-    name: "Bashkir",
-    layout: "ru:bak",
-    rows: [
-      ["ә!өҡғҫ:ҙһ?№-ү", 'Ә"ӨҠҒҪ;ҘҺ()%Ү'],
-      ["йцукенгшщзхъң", "ЙЦУКЕНГШЩЗХЪҢ"],
-      ["фывапролджэ", "ФЫВАПРОЛДЖЭ"],
-      ["ячсмитьбю.", "ЯЧСМИТЬБЮ,"],
-    ],
-    words:
-      "өй һыу юл ҡала иртә тәҙрә икмәк ваҡыт эш тормош кеше һүҙ китап күк ер йылға диңгеҙ дуҫ яҙ мәктәп йыр ҡояш урам яҡтылыҡ ғаилә кис баҡса урман ел",
-    special:
-      "әсәй атай өләсәй ҡыҙ ямғыр ҡош сәскә ҙур күңел бөгөн Өфө Башҡортостан",
-    story:
-      "Бөгөн көн йылы. Беҙ иртән урманға барҙыҡ. Ҡояш балҡый, ҡоштар һайрай. Йылға буйында матур сәскәләр үҫә.",
-  },
-  os: {
-    name: "Ossetian",
-    layout: "ru:os",
-    rows: [
-      ["э1234567890-=", 'Э!"#*:,.;()_+'],
-      ["йцукенгшщзхъ\\", "ЙЦУКЕНГШЩЗХЪ|"],
-      ["фывапролджӕ", "ФЫВАПРОЛДЖӔ"],
-      ["ячсмитьбю/", "ЯЧСМИТЬБЮ?"],
-    ],
-    words:
-      "хӕдзар дон фӕндаг горӕт райсом рудзынг дзул рӕстӕг кусын адӕм ныхас чиныг арв зӕхх денджыз ӕмбал уалдзӕг скъола зарӕг хур уынг ӕхсӕв хъӕд дымгӕ",
-    special:
-      "ӕз дӕу мӕ уӕд бон хорз ӕвзаг фыд мад лӕппу чызг Ирыстон Дзӕуджыхъӕу",
-    story:
-      "Мӕ бон хорз у. Ӕз чиныг кӕсын. Мӕ ӕмбал скъоламӕ цӕуы. Арв ӕрвхуыз у. Хур таф кӕны.",
-  },
 };
 
-// Build drills by physical reach, then practise real words and connected text.
-// Limit early exercises to keys introduced so far, including on the number row.
-function buildLessons({ layout, rows, words, special, story }) {
-  const [numbers, top, home, bottom] = rows.map(([plain]) => plain);
+// Groups start with the two index anchors and bring common letters forward.
+// Only use words made from letters introduced so far. Keep drill counts stable.
+function buildLessons({ rows, words, special, story, groups, starters }) {
+  const numbers = rows[0][0];
   const known = new Set();
-  const bank = (words + " " + special.toLowerCase()).split(" ");
+  const bank = [
+    ...new Set(
+      [starters, words, special, story]
+        .join(" ")
+        .toLowerCase()
+        .match(/\p{Script=Cyrillic}+(?:'\p{Script=Cyrillic}+)*/gu),
+    ),
+  ];
   const result = [];
-  function drill(name, keys) {
-    const added = [...new Set(keys)].filter(
-      (c) =>
-        /\p{Script=Cyrillic}/u.test(c) &&
-        !(layout === "bg" && c === "э") &&
-        !known.has(c),
-    );
-    if (!added.length) return;
+  for (const group of groups.split(" ")) {
+    const added = [...group];
     added.forEach((c) => known.add(c));
-    const pairs = [];
-    const anchors = [home[3], home[6], home[2], home[7]];
-    for (const anchor of anchors) {
-      for (const key of added) {
-        if (anchor !== key) pairs.push(anchor + key, key + anchor);
-      }
-    }
-    const practice = bank.filter(
-      (word) =>
-        [...word].every((c) => known.has(c)) &&
-        added.some((c) => word.includes(c)),
+    const available = bank.filter((word) =>
+      [...word].every((c) => known.has(c)),
     );
+    const fresh = available.filter((word) =>
+      added.some((c) => word.includes(c)),
+    );
+    const previous = available.filter((word) => !fresh.includes(word));
+    const pairs = [];
+    // Prefer transitions that actually occur in the language, even when
+    // the whole word needs a future key. Fall back to the index anchors.
+    if (!result.length) pairs.push(group.slice(0, 2));
+    for (const c of added) {
+      const counts = new Map();
+      for (const word of bank) {
+        for (let i = 1; i < word.length; i++) {
+          const pair = word.slice(i - 1, i + 1);
+          if (pair.includes(c) && known.has(pair[0]) && known.has(pair[1]))
+            counts.set(pair, (counts.get(pair) || 0) + 1);
+        }
+      }
+      const frequent = [...counts.keys()].sort(
+        (a, b) => counts.get(b) - counts.get(a),
+      );
+      const anchors = [rows[2][0][3], rows[2][0][6]].filter((k) => k !== c);
+      const candidates = [
+        ...frequent,
+        ...anchors.flatMap((k) => [k + c, c + k]),
+      ];
+      // Soft and hard signs occur in context. Avoid invented initial pairs.
+      const limit =
+        "ьъ".includes(c) && frequent.length
+          ? Math.min(2, frequent.length)
+          : fresh.some((w) => w.includes(c))
+            ? 2
+            : 3;
+      pairs.push(
+        ...candidates.filter((pair) => !pairs.includes(pair)).slice(0, limit),
+      );
+    }
+    const practice = [...new Set(pairs)];
+    for (let i = 0; i < Math.min(fresh.length, 12); i++) {
+      practice.push(fresh[i]);
+      if (i % 3 === 1 && previous.length) practice.push(previous.pop());
+    }
+    practice.push(...previous.slice(-2));
+    const name = [
+      "First keys",
+      "First reaches",
+      "Common pairs",
+      "Short words",
+      "Mixed rows",
+      "New combinations",
+      "More reaches",
+      "Wider reaches",
+      "Extra keys",
+      "Less common keys",
+      "Final keys",
+    ][result.length];
     result.push([
       name,
-      added.join(" ").toUpperCase(),
-      [...pairs, ...practice.slice(0, 8)].join(" "),
+      group.toUpperCase().split("").join(" "),
+      practice.join(" "),
     ]);
   }
-  drill("Home row", home[3] + home[6] + home[2] + home[7]);
-  drill("Index reach", home.slice(4, 6));
-  drill("Outer keys", home);
-  drill("Upper row", top.slice(3, 7));
-  drill("Upper left", top.slice(0, 3));
-  drill("Upper right", top.slice(7));
-  drill("Lower row", bottom.slice(3, 7));
-  drill("Lower left", bottom.slice(0, 3));
-  drill("Lower right", bottom.slice(7));
-  drill("High left", numbers.slice(0, 6));
-  drill("High right", numbers.slice(6));
-  const capitals = bank
+  const capitals = words
+    .split(" ")
     .slice(0, 14)
     .map((w) => w[0].toUpperCase() + w.slice(1));
   result.push(

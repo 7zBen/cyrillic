@@ -26,54 +26,54 @@ document
 // Keep IDs stable for saved results. The first ten lessons build cumulatively.
 const russianLessons = [
   [
-    "Home row",
+    "Home keys",
     "А О В Л Д",
-    "ао оа ав ол да лад вал вол вода дала два овал лава овод олово вол вода два вала дала лад лава овал два вола вол лава лад вода овод олово",
+    "ао оа ав ол да лад вал вол вода дала два овал лава овод олово вол вода два вала",
   ],
   [
-    "Index reach",
-    "П Р",
-    "ап ор па ро пар пора пара право опора повар провод двор правда ров пара дрова под пол плов повар лапа пропал двор",
+    "First reaches",
+    "Н Е",
+    "на но он не ел ле де она он оно дело вода еда надо волна одна едва давно дело ладно",
   ],
   [
-    "Outer keys",
-    "Ф Ы Ж Э",
-    "фа вы ож дэ вы жар рыж лыжа дрова фара фары эра жало фарфор плоды проводы выводы флора фары дары плов жар плоды дрова",
+    "Common pairs",
+    "И Т С Р",
+    "то ст ро ти ит си ар от сон один три сто нос рот рис свет лист стол лето слово вода сторона дело след ответ",
   ],
   [
-    "Upper row",
-    "К Е Н Г",
-    "ка ак не он го где год нога окно гора река поле дело город дорога волна папка дерево экран океан погода легко двор город",
+    "Short words",
+    "К М П У",
+    "ка ом по ру мак как кот дом мир мама парк рука утро море место пора окно мост карта лето урок минута",
   ],
   [
-    "Left reaches",
-    "У Ц Й",
-    "ук ку ау ца ай ой лук край рука цена урок курок круг друг овца угол окно новый целый первый",
+    "Mixed rows",
+    "Ы Я Ь Г",
+    "мы ты вы мя нь го день путь город яма семья игра гора пять скоро мысль писать искать говорить время",
   ],
   [
-    "Right reaches",
-    "Ш Щ З Х Ъ",
-    "ша ща за ах ъ лук край школа щука зал ход ухо холод плащ поезд подъезд въезд выход урожай хорошо щедрый звук",
+    "Across rows",
+    "З Б Ч Й",
+    "за об ча ой чай час зима берег работа белый читать зайка человек число задача обычный первый чайка",
   ],
   [
-    "Lower row",
-    "М И Т Ь",
-    "ам ми ти оль мир дом мать март идти тихо помидор метро думать подойти открыть идти дождь играть твой утро путь",
+    "Outer reaches",
+    "Х Ж Ш",
+    "хо ах жи ша ход хлеб хорошо можно жизнь уже журнал школа машина наш тихо хороший художник воздух",
   ],
   [
-    "Lower left",
-    "Я Ч С",
-    "ая ча си я час сейчас слово часть часто ящик чай часы семья счастье встреча солнце читать сегодня тысяча рассказ сначала ясный вечер",
+    "Wide reaches",
+    "Ю Ц Э",
+    "лю юг це эм то это люди люблю улица цвет цена центр солнце этаж экран юный конец танец встреча",
   ],
   [
-    "Lower right",
-    "Б Ю",
-    "об лю бо юг люблю буду бабушка библиотека яблоко рядом работа люди любой блюдо больше улыбка объявление объект берег пою знаю",
+    "Rare letters",
+    "Ф Щ Ъ",
+    "фа фи ща ищ ъе фото форма фраза шкаф щука ищу площадь вещи подъезд съезд объект объявление",
   ],
   [
     "Е and Ё",
-    "Е Ё",
-    "е ё ёлка всё все ещё её лёд мёд ёж ёжик полёт зелёный жёлтый берёза идёт идём живёт тёплый звёзды самолёт подъём объём съёмка",
+    "Ё",
+    "е ё ел ёл все всё её ещё лёд мёд ёж ёлка полёт зелёный жёлтый берёза идёт живёт тёплый звёзды самолёт подъём объём съёмка",
   ],
   [
     "Lookalikes",
@@ -81,7 +81,7 @@ const russianLessons = [
     "ва на ра со ус ха вода весна небо ночь рука работа свет сахар улица утро хлеб холод север рост воздух характер хороший русский слух",
   ],
   [
-    "Common pairs",
+    "Frequent pairs",
     "СТ НО ЕН ТО НА",
     "ст сто место часто просто но окно снова давно ен день лента время то кто потом только на наша страна начало она он они это здесь когда уже",
   ],
@@ -186,6 +186,7 @@ const codes = [
   "KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash",
 ];
 const input = $("typing");
+// Standard touch zones. B and 5 use the left index, N and 6 the right.
 const fingers = ["pinky", "ring", "middle", "index", "index"];
 const physical = new Map();
 const hints = new Map();
@@ -315,41 +316,33 @@ function highlightKey(ch) {
   }
 }
 function updateTip() {
-  if (language !== "ru") {
-    const { name, rows } = languages[language];
-    const home = rows[2][1];
-    $("tip").textContent = mobile
-      ? "Switch to " + name + " on your keyboard."
-      : state.lesson === 0
-        ? "Rest your index fingers on " +
-          home[3] +
-          " and " +
-          home[6] +
-          " (F and J)."
-        : "Return to " + home[3] + " and " + home[6] + " after each reach.";
+  const { name, rows } = languages[language];
+  const home = rows[2][1];
+  const lesson = lessons[state.lesson][0];
+  if (mobile) {
+    $("tip").textContent =
+      language === "ru" && ["Е and Ё", "Rare letters"].includes(lesson)
+        ? "Try holding е for ё or ь for ъ."
+        : "Switch to " + name + " on your keyboard.";
     return;
   }
   const tips = {
-    "Home row": "Rest your index fingers on А and О (F and J).",
-    "Index reach": "Reach inward for П and Р, then return to А and О.",
-    "Outer keys": "Reach past Ж with your right pinky for Э.",
-    "Upper row": "Use your index fingers for К Е and Н Г.",
-    "Right reaches": "Use your right pinky for З, Х and Ъ.",
-    "Lower row": "Curl your index fingers down to М И and Т Ь.",
-    "Е and Ё": "Find Ё above Tab and Е on the top letter row.",
-    Lookalikes: "Follow the position, even when the letter looks familiar.",
     Capitals: "Hold Shift with the opposite pinky.",
     Punctuation: "Hold Shift on the full stop key to type a comma.",
+    "Е and Ё": "Find Ё above Tab and Е on the upper letter row.",
+    "First reaches": "Reach up from А and О for Е and Н.",
+    Lookalikes: "Follow the position, even when the letter looks familiar.",
+    "Real text": "Look ahead to the next word as you type.",
   };
-  const name = lessons[state.lesson][0];
-  $("tip").textContent = mobile
-    ? ["Е and Ё", "Right reaches"].includes(name)
-      ? "Try holding е for ё or ь for ъ."
-      : "Switch to Russian on your keyboard."
-    : (tips[name] ??
-      (state.simulate
-        ? "Use the English keys to type Russian."
-        : "Switch to Russian input on your computer."));
+  $("tip").textContent =
+    state.lesson === 0
+      ? "Rest your index fingers on " +
+        home[3] +
+        " and " +
+        home[6] +
+        " (F and J)."
+      : tips[lesson] ||
+        "Return to " + home[3] + " and " + home[6] + " after each reach.";
 }
 let text, chars, pos, errors, elapsed, last, finished, sessionMisses;
 const pad = (n) => String(n).padStart(2, "0");
@@ -373,6 +366,30 @@ function review(weak = weakKeys(), source) {
     return choices[Math.floor(Math.random() * choices.length)] || ch;
   }).join(" ");
 }
+// Revisit recent errors after one and three runs without importing future keys.
+// Preserve the opening finger cue and leave continuous passages intact.
+function practiceText(lesson) {
+  if (!lesson.sample) return review();
+  const drills =
+    language === "ru" ? 10 : languages[language].groups.split(" ").length;
+  if (lesson.id >= drills || lesson.id === 0) return lesson.sample;
+  const due = new Set(
+    [1, 3].flatMap((delay) => state.results.at(-delay)?.missed || []),
+  );
+  const pool = course
+    .filter((l) => l.id < lesson.id)
+    .flatMap((l) => l.sample.split(" "));
+  const words = lesson.sample.split(" ");
+  let count = 0;
+  for (const ch of due) {
+    const candidates = pool.filter((w) => w.includes(ch) && !words.includes(w));
+    const word = candidates.find((w) => w.length > 2) || candidates[0];
+    if (!word) continue;
+    words.splice(Math.ceil((words.length * (count + 1)) / 4), 0, word);
+    if (++count === 3) break;
+  }
+  return words.join(" ");
+}
 function start(index = state.lesson, exercise) {
   // A saved Numbers or Symbols session resumes at Real text on mobile.
   const lesson = course.find(({ id }) => id >= index) ?? course[0];
@@ -383,7 +400,7 @@ function start(index = state.lesson, exercise) {
     "Lesson " + pad(course.indexOf(lesson) + 1) + " / " + course.length;
   $("focus").textContent = lesson.focus;
   updateTip();
-  text = exercise || lesson.sample || review();
+  text = exercise || practiceText(lesson);
   pos = errors = elapsed = last = 0;
   finished = false;
   sessionMisses = {};
@@ -494,7 +511,6 @@ function type(ch) {
   if (dialog.open || finished) return;
   tick();
   last = performance.now();
-  if (language === "os") ch = ch.replace("æ", "ӕ").replace("Æ", "Ӕ");
   if (ch === "’" || ch === "ʼ") ch = "'";
   const expected = text[pos],
     ok = expected === ch;
@@ -627,19 +643,22 @@ function complete() {
     accuracy: parseInt($("accuracy").textContent),
     date: Date.now(),
   };
-  state.results.push(result);
-  save();
   const next = course.find(({ id }) => id > i) ?? course[0];
   const missed = Object.keys(sessionMisses)
     .sort((a, b) => sessionMisses[b] - sessionMisses[a])
     .slice(0, 5);
+  result.missed = missed;
+  result.version = 2;
+  state.results.push(result);
+  save();
+  const accurate = result.accuracy >= 95;
   show(
     "Lesson complete",
     `<h3>${lessons[i][0]}</h3>
     <p>${result.wpm} WPM · ${result.accuracy}% accuracy · ${$("time").textContent}</p>
-    <p>${result.accuracy >= 95 ? "Great accuracy. Try keeping that rhythm in the next lesson." : "Slow down and aim for 95% accuracy before moving on."}</p>
-    <p id="missed"></p><button class="primary" id="next">Next · ${next.name}</button>
-    <button class="secondary" id="again">Repeat</button>${missed.length ? '<button class="secondary" id="review">Review keys</button>' : ""}`,
+    <p>${accurate ? "Keep that rhythm in the next lesson." : "Try this lesson again more slowly. Aim for 95% accuracy."}</p>
+    <p id="missed"></p><button class="${accurate ? "primary" : "secondary"}" id="next">Next · ${next.name}</button>
+    <button class="${accurate ? "secondary" : "primary"}" id="again">Repeat</button>${missed.length ? '<button class="secondary" id="review">Review keys</button>' : ""}`,
   );
   $("missed").textContent = missed.length
     ? "Practice these keys again — " +
@@ -654,11 +673,11 @@ function complete() {
 $("lessons").onclick = $("choose").onclick = () => {
   show(
     "Lessons",
-    "<p>Start on the home row. Aim for 95% accuracy twice in a row before adding speed.</p>" +
+    "<p>Start with a few keys or jump to Real text to find your weak spots. A check mark means you reached 95% accuracy.</p>" +
       course
         .map(
           ({ name, focus, id }, i) =>
-            `<button class="item" data-index="${id}"><span>${pad(i + 1)} &nbsp; ${name} ${state.results.some((r) => r.i === id && r.accuracy >= 95) ? "✓" : ""}</span><small>${focus}</small></button>`,
+            `<button class="item" data-index="${id}"><span>${pad(i + 1)} &nbsp; ${name} ${state.results.some((r) => r.version === 2 && r.i === id && r.accuracy >= 95) ? "✓" : ""}</span><small>${focus}</small></button>`,
         )
         .join(""),
   );
@@ -683,7 +702,7 @@ $("progress").onclick = () => {
         .reverse()
         .map(
           (r) =>
-            `<div class="item"><span>${lessons[r.i][0]}<br><small>${new Date(r.date).toLocaleDateString()}</small></span>${r.wpm} WPM · ${r.accuracy}%</div>`,
+            `<div class="item"><span>${r.version === 2 ? lessons[r.i][0] : "Earlier course · " + pad(r.i + 1)}<br><small>${new Date(r.date).toLocaleDateString()}</small></span>${r.wpm} WPM · ${r.accuracy}%</div>`,
         )
         .join("") || "<p>Finish a lesson to see your results here.</p>"
     }`,
