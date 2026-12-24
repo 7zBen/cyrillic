@@ -162,15 +162,16 @@ function chooseLanguage(id) {
     lesson: 0,
     results: [],
     misses: {},
+    sound: false,
     simulate: true,
     hints: true,
     showKeyboard: true,
     theme: "auto",
     ...read(profileKey(id)),
   };
-  // Carry display preferences across languages, keeping all practice data separate.
+  // Carry practice preferences across languages, keeping all practice data separate.
   if (previous) {
-    for (const key of ["simulate", "hints", "showKeyboard", "theme"])
+    for (const key of ["simulate", "hints", "showKeyboard", "theme", "sound"])
       state[key] = previous[key];
   }
   profiles.set(id, state);
@@ -507,6 +508,34 @@ window.addEventListener("resize", scheduleFit);
 viewport?.addEventListener("resize", scheduleFit);
 input.addEventListener("focus", scheduleFit);
 input.addEventListener("blur", scheduleFit);
+
+// A tap can unlock playback before the soft keyboard sends its first input.
+let audio;
+function prepareAudio() {
+  if (!state.sound || !window.AudioContext) return;
+  try {
+    audio ||= new AudioContext();
+    if (audio.state === "suspended") audio.resume().catch(() => {});
+    return audio.state !== "closed";
+  } catch {
+    return false;
+  }
+}
+input.addEventListener("click", prepareAudio);
+$("begin").addEventListener("click", prepareAudio);
+
+function beep(ok) {
+  if (!prepareAudio()) return;
+  const tone = audio.createOscillator(),
+    gain = audio.createGain();
+  tone.frequency.value = ok ? 620 : 180;
+  gain.gain.setValueAtTime(0.07, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.09);
+  tone.connect(gain).connect(audio.destination);
+  tone.start();
+  tone.stop(audio.currentTime + 0.1);
+}
+
 function type(ch) {
   if (dialog.open || finished) return;
   tick();
@@ -514,6 +543,7 @@ function type(ch) {
   if (ch === "’" || ch === "ʼ") ch = "'";
   const expected = text[pos],
     ok = expected === ch;
+  beep(ok);
   if (ok) {
     chars[pos++].className = "done";
     if (state.misses[ch])
@@ -724,6 +754,7 @@ $("settings").onclick = () => {
     "Settings",
     `<h3>${languages[language].name} keyboard</h3>
   <p>Choose a language at the top of the page. Each language has its own lessons and progress. ${mobile ? "Switch your device keyboard with the globe key or space bar." : "The diagram follows the standard PC layout. Use simulation if your device differs."}</p>
+  <label>Typing sounds<input type="checkbox" id="sound"></label>
   <label>Theme
     <select id="theme">
       <option value="auto">Automatic (device)</option>
@@ -749,6 +780,7 @@ $("settings").onclick = () => {
     save();
   };
   for (const [id, field] of [
+    ["sound", "sound"],
     ["simulate", "simulate"],
     ["showKeyboard", "showKeyboard"],
     ["hints", "hints"],
@@ -757,6 +789,7 @@ $("settings").onclick = () => {
     $(id).checked = state[field];
     $(id).onchange = () => {
       state[field] = $(id).checked;
+      if (id === "sound" && state.sound) prepareAudio();
       if (id === "simulate" || id === "showKeyboard") {
         buildKeyboard();
         updateTip();

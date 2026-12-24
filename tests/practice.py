@@ -68,6 +68,46 @@ def desktop(page):
     assert "1 run " in page.inner_text("#content")
 
 
+def typing_sounds(page, touch):
+    page.add_init_script("""
+      window.tones = [];
+      const originalStart = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function(...args) {
+        window.tones.push(this.frequency.value);
+        return originalStart.apply(this, args);
+      };
+    """)
+    page.goto(URL)
+    page.click("#typing")
+    page.keyboard.insert_text("а")
+    assert page.evaluate("tones.length === 0 && !audio")
+    page.click("#settings")
+    assert page.locator("header #sound").count() == 0
+    assert not page.is_checked("#sound")
+    page.check("#sound")
+    page.click("#close")
+    page.select_option("#language", "uk")
+    page.reload()
+    if touch:
+        page.tap("#typing")
+        page.keyboard.insert_text("х")
+        page.keyboard.insert_text("а")
+    else:
+        page.keyboard.press("x")
+        page.keyboard.press("f")
+    page.wait_for_function("audio?.state === 'running'", timeout=3000)
+    assert page.evaluate("tones") == [180, 620]
+    page.click("#settings")
+    page.uncheck("#sound")
+    page.click("#close")
+    page.click("#typing")
+    page.keyboard.insert_text("о")
+    assert page.evaluate("pos === 2 && tones.length === 2")
+    page.reload()
+    page.click("#settings")
+    assert not page.is_checked("#sound")
+
+
 def review_schedule(page):
     page.goto(URL)
     page.evaluate("""() => {
@@ -158,6 +198,8 @@ def mobile(page):
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which("chromium"))
+    typing_sounds(browser.new_page(), False)
+    typing_sounds(browser.new_page(is_mobile=True, has_touch=True), True)
     desktop(browser.new_page())
     review_schedule(browser.new_page())
     for width in (320, 390, 844):
