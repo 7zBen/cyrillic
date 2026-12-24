@@ -1,0 +1,127 @@
+"""Browser checks for the local static site on port 8080."""
+from shutil import which
+
+from playwright.sync_api import sync_playwright
+
+URL = "http://127.0.0.1:8080/"
+
+
+def curriculum(page):
+    lessons = page.evaluate("lessons")
+    assert len(lessons) == 19
+    known = {" "}
+    for name, focus, sample in lessons[:10]:
+        known.update(focus.lower())
+        assert set(sample) <= known, name
+        assert set(focus.lower()) <= set(sample), name
+    assert known == set(" абвгдеёжзийклмнопрстуфхцчшщъыьэюя")
+    assert page.evaluate("lessons.every(l => [...l[2]].every(c => targets.has(c)))")
+    assert page.evaluate("""codes.map(row => row.split(' ').map(
+        code => physical.get(code).base).join(''))""") == [
+        "ё1234567890-=", "йцукенгшщзхъ\\", "фывапролджэ", "ячсмитьбю."]
+    for char, code in zip("ЁЪЭЬЮ.,№?", ["Backquote", "BracketRight", "Quote",
+                                      "KeyM", "Period", "Slash", "Slash", "Digit3", "Digit7"]):
+        target = page.evaluate("ch => targets.get(ch)", char)
+        assert target["code"] == code
+        assert target.get("shift") == (
+            None if char == "." else "ShiftRight" if char in "Ё№" else "ShiftLeft")
+
+
+def desktop(page):
+    page.goto(URL)
+    curriculum(page)
+    assert page.inner_text("#board .active") == "А"
+    assert page.inner_text("#cue") == "Left index finger · QWERTY F"
+    page.keyboard.press("a")
+    assert page.locator(".current.error").count() == 1
+    page.keyboard.press("f")
+    assert page.inner_text("#accuracy") == "50%"
+    assert page.inner_text("#board .active") == "О"
+    page.keyboard.press("Escape")
+    page.keyboard.press("x")
+    page.keyboard.press("x")
+    page.keyboard.press("x")
+    sample = page.text_content("#words")
+    page.keyboard.type(sample.translate(str.maketrans("аовлд", "fjdkl")))
+    assert page.inner_text("#heading") == "Lesson complete"
+    page.click("#review")
+    assert page.inner_text("#title") == "Key review"
+    assert all("а" in w for w in page.text_content("#words").split())
+    page.click("#lessons")
+    page.click('[data-index="13"]')
+    assert page.locator("#board .active").all_inner_texts() == ["А", "Shift"]
+    page.keyboard.press("Shift+f")
+    assert page.evaluate("pos === 1 && errors === 0")
+    page.click("#settings")
+    page.uncheck("#simulate")
+    page.select_option("#theme", "dark")
+    page.click("#close")
+    page.reload()
+    assert page.evaluate("state.results.length === 1 && state.lesson === 13")
+    assert page.evaluate("document.documentElement.style.colorScheme") == "dark"
+    page.click("#typing")
+    page.keyboard.insert_text("A")
+    assert page.evaluate("pos === 0 && errors === 1")
+    page.keyboard.insert_text("А")
+    assert page.evaluate("pos === 1 && errors === 1")
+    page.click("#progress")
+    assert "1 run " in page.inner_text("#content")
+
+
+def mobile(page):
+    page.goto(URL)
+    assert page.locator("#keyboardGuide").is_hidden()
+    assert page.evaluate("course.length === 17 && !course.some(l => /[0-9№]/.test(l.sample))")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.tap("#typing")
+    page.keyboard.insert_text("a")
+    assert "Russian" in page.inner_text("#mobileCue")
+    page.keyboard.insert_text("а")
+    assert page.inner_text("#mobileCue").startswith("1 /")
+    page.evaluate("""() => {
+        input.dispatchEvent(new CompositionEvent('compositionstart'));
+        input.value = 'о';
+        input.dispatchEvent(new InputEvent('input', {isComposing:true, data:'о'}));
+        input.dispatchEvent(new CompositionEvent('compositionend', {data:'о'}));
+    }""")
+    assert page.evaluate("pos === 2 && errors === 1")
+    original = page.viewport_size
+    page.set_viewport_size({"width": original["width"], "height": 180})
+    page.wait_for_function("""() => {
+        const r = document.querySelector('.card').getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= innerHeight;
+    }""")
+    assert page.evaluate("""() => {
+        for (const ch of text.slice(pos, -1)) {
+            type(ch);
+            const r = chars[pos].getBoundingClientRect();
+            const box = $("exercise").getBoundingClientRect();
+            if (r.top < box.top - 1 || r.bottom > box.bottom + 1) return false;
+        }
+        return true;
+    }""")
+    page.set_viewport_size(original)
+    page.tap("#restart")
+    page.keyboard.insert_text("а")
+    page.tap("#guide")
+    page.wait_for_selector("#instructions")
+    page.tap("#setup")
+    assert page.locator("#simulate").count() == 0
+    page.tap("#close")
+    page.tap("#resume")
+    assert page.evaluate("pos === 1")
+    page.tap("#lessons")
+    page.tap('[data-index="14"]')
+    page.evaluate("() => { for (const ch of text) type(ch); }")
+    page.tap("#next")
+    assert page.inner_text("#title") == "Real text"
+
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=which("chromium"))
+    desktop(browser.new_page())
+    for width in (320, 390, 844):
+        mobile(browser.new_page(is_mobile=True, has_touch=True,
+                                viewport={"width": width, "height": 800}))
+    browser.close()
+    print("Russian curriculum, desktop, storage and mobile checks passed.")

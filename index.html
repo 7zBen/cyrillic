@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Type Cyrillic — Russian touch typing practice</title>
+    <meta
+      name="description"
+      content="Practise touch typing on the standard Russian ЙЦУКЕН keyboard with guided lessons, finger hints and personalized practice. Track your speed and accuracy on your device."
+    />
+    <link rel="icon" href="mark.svg" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply a saved override before the first paint.
+      try {
+        const theme = JSON.parse(localStorage.getItem("cyrillic.ru.v1"))?.theme;
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.style.colorScheme = theme;
+        }
+      } catch {
+        // The browser preference still works when storage is unavailable.
+      }
+    </script>
+    <link rel="stylesheet" href="style.css?v=6" />
+    <script defer src="app.js?v=7"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="./">
+          <img src="mark.svg" width="44" alt="" />
+          <span>type <strong>cyrillic</strong></span>
+        </a>
+        <nav aria-label="Main">
+          <button id="practice" aria-current="page">
+            <i data-i="keyboard"></i>Practice
+          </button>
+          <button id="lessons"><i data-i="book"></i>Lessons</button>
+          <button id="progress"><i data-i="chart"></i>Progress</button>
+          <a id="guide" href="#how-it-works"
+            ><i data-i="help"></i>How it works</a
+          >
+        </nav>
+        <div class="tools">
+          <button id="settings" aria-label="Settings" title="Settings">
+            <i data-i="gear"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="trainer">
+      <section class="summary">
+        <div>
+          <div class="lessonMeta">
+            <span id="label"></span><span id="focus"></span>
+          </div>
+          <h1>
+            <button id="choose" aria-haspopup="dialog">
+              <span id="title"></span><i data-i="down"></i>
+            </button>
+          </h1>
+        </div>
+        <div class="stats">
+          <div><i data-i="speed"></i><b id="wpm">0</b><small>WPM</small></div>
+          <div>
+            <i data-i="target"></i><b id="accuracy">100%</b
+            ><small>Accuracy</small>
+          </div>
+          <div>
+            <i data-i="clock"></i><b id="time">0:00</b><small>Time</small>
+          </div>
+        </div>
+      </section>
+      <section class="card" aria-label="Typing practice">
+        <div id="meter"></div>
+        <div class="typing">
+          <div id="exercise"><div lang="ru" id="words"></div></div>
+          <input
+            id="typing"
+            lang="ru"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="Type the practice text"
+            aria-describedby="words"
+          />
+        </div>
+        <div class="strip">
+          <div class="cue desktopHint">
+            <i data-i="hand"></i><span id="cue" aria-live="polite"></span>
+          </div>
+          <span id="mobileCue"></span>
+          <button id="restart" title="Restart exercise (Esc)">
+            <i data-i="restart"></i>Restart <kbd>Esc</kbd>
+          </button>
+        </div>
+      </section>
+      <div class="controls">
+        <button id="layout" aria-haspopup="dialog">
+          <i data-i="keyboard"></i><span id="layoutName"></span
+          ><i data-i="down"></i>
+        </button>
+        <span id="tip"></span>
+        <button id="begin">Tap to type <i data-i="arrow"></i></button>
+      </div>
+      <figure
+        id="keyboardGuide"
+        hidden
+        aria-label="Physical keyboard reference"
+      >
+        <div id="board" aria-hidden="true"></div>
+        <figcaption id="legend">
+          <span class="pinky">Pinky</span>
+          <span class="ring">Ring</span>
+          <span class="middle">Middle</span>
+          <span class="index">Index</span>
+          <span class="thumb">Thumb</span>
+        </figcaption>
+      </figure>
+      <div class="foot">
+        <a id="help" href="#how-it-works">
+          <i data-i="bulb"></i>New to Russian typing? <strong>Start here</strong
+          ><i data-i="arrow"></i>
+        </a>
+      </div>
+    </main>
+    <main id="instructions" hidden>
+      <h1 tabindex="-1" id="guideTitle">How it works</h1>
+      <p class="intro">
+        Already know the Cyrillic alphabet? Build muscle memory for the standard
+        Russian keyboard (ЙЦУКЕН). Start with a few keys, then practise common
+        letter pairs, word endings and full sentences.
+      </p>
+      <section class="guideSection">
+        <h2>Set up your keyboard</h2>
+        <button class="primary" id="setup" aria-haspopup="dialog">
+          <i data-i="gear"></i>Keyboard settings
+        </button>
+        <div class="deviceTips">
+          <section class="phoneTips">
+            <h3>On a phone or tablet</h3>
+            <p>
+              Add Russian in your device’s keyboard settings. Tap the exercise
+              and switch languages with the globe key or space bar. Choose the
+              layout starting with ЙЦУКЕН.
+            </p>
+            <p>
+              Alternate thumbs as you cross the keyboard. If you can’t see ё or
+              ъ, try holding е or ь. Turn off predictions if your keyboard
+              changes the words you type.
+            </p>
+          </section>
+          <section class="computerTips">
+            <h3>On a physical keyboard</h3>
+            <p>
+              QWERTY simulation starts on. Press the small English label to type
+              the large Russian letter. For example, F types А, even though the
+              English A key types Ф. This works only in the trainer.
+            </p>
+            <p>
+              Already using Russian input? Turn simulation off in Settings. On
+              Windows, use Windows + Space to switch keyboards. On a Mac, choose
+              Russian – PC to match the diagram.
+            </p>
+            <p>
+              Find the bumps on F and J. Rest your index fingers there on А and
+              О. Your left fingers cover Ф Ы В А and your right fingers cover О
+              Л Д Ж. Reach inward for П and Р, then come back home.
+            </p>
+            <p>
+              Follow the blue keys without looking at your hands. Use either
+              thumb for spaces and the opposite pinky for Shift. Find Ё above
+              Tab, the full stop beside right Shift and the comma on Shift plus
+              the full stop.
+            </p>
+          </section>
+        </div>
+      </section>
+      <section class="guideSection">
+        <h2>Follow the cursor</h2>
+        <p>
+          The clock starts with your first attempt. If the cursor turns red,
+          retry the same letter without pressing Backspace. Keep an eye on
+          lookalikes like Р and P. A Latin character won’t count as Cyrillic.
+          Open a menu to pause or use Restart to try again.
+        </p>
+        <h2>Build speed gradually</h2>
+        <p>
+          Aim for two runs at 95% accuracy before moving on. Hide the keyboard
+          or finger hints in Settings when you can find the keys by feel.
+          Touchscreen lessons skip the desktop number and symbol drills.
+        </p>
+        <p>
+          Key review picks words containing the characters you miss most.
+          Correct hits reduce their priority. With no missed keys, you’ll
+          practise the home row.
+        </p>
+        <p>
+          Each five correct characters, including spaces, count as one word for
+          words per minute (WPM). Accuracy is the percentage of attempts you got
+          right. Your results and settings stay in this browser.
+        </p>
+        <button class="primary" id="resume">
+          Back to practice <i data-i="arrow"></i>
+        </button>
+      </section>
+    </main>
+    <dialog aria-labelledby="heading">
+      <div class="dialogTop">
+        <h2 id="heading"></h2>
+        <button id="close" aria-label="Close"><i data-i="close"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>
