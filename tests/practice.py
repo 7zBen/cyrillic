@@ -97,7 +97,22 @@ def mobile(page):
     assert page.locator("#keyboardGuide").is_hidden()
     assert page.evaluate("course.length === 17 && !course.some(l => /[0-9№]/.test(l.sample))")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    page.tap("#typing")
+    field = page.locator("#typing")
+    for name, value in {
+        "autocorrect": "off", "autocapitalize": "none",
+        "autocomplete": "off", "spellcheck": "false",
+    }.items():
+        assert field.get_attribute(name) == value, name
+    field.tap()
+    # A keyboard may still send a word replacement despite the input hints.
+    field.evaluate("""el => {
+        el.value = "а";
+        el.dispatchEvent(new InputEvent("input", {
+            inputType: "insertReplacementText", data: "а", bubbles: true
+        }));
+    }""")
+    assert field.input_value() == ""
+    assert page.evaluate("pos === 0 && errors === 0")
     page.keyboard.insert_text("a")
     assert "Russian" in page.inner_text("#mobileCue")
     page.keyboard.insert_text("а")
